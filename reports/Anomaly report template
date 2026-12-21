@@ -1,0 +1,6 @@
+Observed: what you saw, on what setup, and when. Facts only, no theory.
+Expected: what should have happened, and which document says so.
+Root cause: keep asking "why?" until you reach a decision, not a line of code.
+Corrective action: what fixes this instance.
+Preventive action: which requirement, review or test would have caught it before the bench.
+Status and evidence: open or closed, and what proves it. Yours stays open until a real pot reads correctly.

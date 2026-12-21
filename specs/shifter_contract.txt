@@ -15,3 +15,32 @@ bit_count		|	internal	| tracks progress through a frame, starting at zero. Incre
 frame_collected	|	in			| Acknowldegement that a frame has been read by the host, permission to process the next frame
 send_frame		|	in			| Start signal that begins one frame transfer. Ignored if busy.
 busy			|	out			| Asserts on reciept of send_frame, clears automatically on frame_complete
+
+
+
+Four fixes
+
+1. frame_complete fires one bit early. This is the "finished, not just started" trap. bit_count starts at 0, so when a 24-bit frame first reaches 23, only 23 bits have been sampled and the last is still on the wire. You'd lose the lowest bit, and select would rise early. What condition is true only after the last sample?
+
+2. Some directions are flipped. MISO, MOSI and busy are written from the shifter's side, but tx_data and rx_data are from the driver's. From the shifter, tx_data is an input and rx_data is an output.
+
+3. SCLK should be an output. If the driver supplies it, the driver must produce exactly 24 pulses, so both modules end up counting bits. An FPGA also prefers one real clock:
+
+Run everything on the system clk.
+Take in a one-cycle tick from a divider, which is your second primitive.
+Let the shifter create SCLK from those ticks.
+
+4. frame_collected causes trouble. After frame_complete, busy is low but bit_count hasn't reset. A send_frame in that gap is accepted with a stale count. The DAC and display would also have to acknowledge data they never read. Try deleting the port: if rx_data holds until the next accepted send_frame, then send_frame already is the permission.
+
+Still missing
+Ports: clk, rst, tick, and an output for when select should be active.
+Parameters: frame length and minimum select-high time. That second number is in the MCP3204 datasheet. Should busy cover it?
+Timing for rx_data and MOSI: when is each one valid?
+One choice to make
+
+"tx_data cannot change during a frame" is legitimate, but it decides who stores the word:
+
+Caller holds it: the shifter can pick bits with a multiplexer and store nothing.
+Shifter copies it at send_frame: this costs one register per bit, but callers can't get it wrong.
+
+I'd copy it. The registers are cheap, and that bug would be miserable to find.

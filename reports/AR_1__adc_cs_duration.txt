@@ -1,0 +1,21 @@
+
+Observed:
+While prototyping the potentiometer reading circuit, I sent the raw data to the displays. The data pretty consistently showed all zeros or occaisonally FF.
+Analysis on waveforms showed the SPI master bringing CS_N high in between each byte.
+
+Expected:
+According to figure 5-1 in the MCP3204 datasheet, CS_N stays low for the entire frame transfer of 24 bits.
+
+Root Cause:
+The SPI master has built-in byte boundaries and always brings CS_N high between bytes. The spec says "The first clock received with CS low and DIN high will
+constitute a start bit. (sec 5.0)" This means that we were re-sending the start bit twice in the middle of every read and restarting the data transfer,
+which does not contain any data bits until halfway through the second byte. Therefore we never received any non-zero data
+
+Corrective Action:
+Altering the SPI master boundaries to encompass frames instead of bytes; in this instance a frame would have been 24 bits. 
+
+Preventive action:
+Writing assertions to hold our drivers to the expectations of the IC datasheet timing diagrams.
+
+Status and evidence:
+21DEC26: Open until a non-zero potentiometer vaule posts to the debug display

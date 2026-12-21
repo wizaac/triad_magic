@@ -1,0 +1,17 @@
+Shifter "contract"
+
+Purpose: The shifter collects input serial data into a parallel register while simultaneously feeding parallel output data from a register into a serial bitstream.
+
+Shifter port table:
+Port			|Direction		| Contract
+---------------------------------------------------------------------------------------------------------
+MISO			|	in			| One bit of input data from an external chip to this module, held steady for setup and hold time 
+MOSI			|	out			| One bit of output data from this module to an external chip
+SCLK			|	in			| Derived by clock dividing the system clock down to a freq the external chip can handle; input to the shifter, output from the driver
+tx_data			|	out			| A complete frame of data to be sent from this module to an external chip. Cannot change while frame transfer is in progress.
+rx_data			|	in			| A complete frame of data from an external chip to this module
+frame_complete	|	out			| Asserts when bit_count == (frame_length - 1)
+bit_count		|	internal	| tracks progress through a frame, starting at zero. Increments once per SCLK, resets when frame collected
+frame_collected	|	in			| Acknowldegement that a frame has been read by the host, permission to process the next frame
+send_frame		|	in			| Start signal that begins one frame transfer. Ignored if busy.
+busy			|	out			| Asserts on reciept of send_frame, clears automatically on frame_complete

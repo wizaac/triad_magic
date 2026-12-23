@@ -1,1 +1,2 @@
 21DEC26- after filing the first anomaly report I want to dive straight in to writing verilog code instead of finishing out the planning cycle as, well, planned. 
+22DEC26- e-paper instead of OLED. Needs a different driver chip (SSD1680/1681). Refresh is too slow for UI-05 and UI-06. Possible version 2 use: a label that rarely changes.
